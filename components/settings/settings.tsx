@@ -8,6 +8,7 @@ import { Agents } from "./agents";
 import { BrandingCard } from "./branding";
 import { DataForSeoCard, PlacesCard } from "./keys";
 import { api, card, type SettingsStatus } from "./parts";
+import { GhlCard } from "./ghl";
 import { InvoicesCard, LockedCard, PlanCard } from "./plan";
 import { AddonsCard, DomainCard } from "./portal-domain";
 import { SpendCard } from "./spend";
@@ -116,6 +117,7 @@ export function Settings({ tab }: { tab: SettingsTab }) {
             <DataForSeoCard status={status} onStatus={onStatus} onBalance={(usd) => setBalance({ source: source ?? "saved", usd })} />
             {ownKeys && <SpendCard key={String(status.spend.capUsd)} status={status} onStatus={onStatus} balance={source !== "saved" ? null : balance?.source === source ? balance.usd : undefined} />}
             {ownKeys && <PlacesCard status={status} onStatus={onStatus} />}
+            {manager && <GhlCard />}
           </>
         )}
       </div>

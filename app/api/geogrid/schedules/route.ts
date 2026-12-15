@@ -1,7 +1,6 @@
 import { json, SCAN_ID } from "@/lib/server/db";
 import { getScheduleDb, listSchedules, saveSchedule } from "@/lib/server/schedules";
-import { activePoints, GRID_SIZES } from "@/tools/geogrid/grid";
-import { DEFAULT_ZOOM } from "@/tools/geogrid/providers/provider";
+import { activePoints, GRID_SIZES, zoomFor } from "@/tools/geogrid/grid";
 import { parseSources } from "@/tools/geogrid/scan";
 import { isRepeatRule, isTimeZone } from "@/tools/geogrid/schedule";
 import type { Business, GridSpec } from "@/tools/geogrid/types";
@@ -57,7 +56,7 @@ export async function POST(request: Request) {
 
   const tz = isTimeZone(rule.tz) ? rule.tz : "UTC";
   const depth = Math.min(100, Math.max(1, Math.round(Number(body.depth) || 20)));
-  const zoom = Math.min(21, Math.max(3, Math.round(Number(body.zoom) || DEFAULT_ZOOM)));
+  const zoom = Math.min(21, Math.max(3, Math.round(Number(body.zoom) || zoomFor(grid, { lat: business.lat, lng: business.lng }))));
   const scanId = typeof body.scanId === "string" && SCAN_ID.test(body.scanId) ? body.scanId : null;
 
   // Changing an existing rule never counts against the limit; adding one does.

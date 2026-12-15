@@ -17,7 +17,7 @@ test("a sealed value opens only with the same secret and the same setting name",
   assert.equal(await unseal(SECRET, "dataforseo_password", sealed), "hunter2");
   assert.equal(await unseal(OTHER, "dataforseo_password", sealed), null, "another secret");
   assert.equal(await unseal(SECRET, "google_places_key", sealed), null, "moved to another row");
-  assert.equal(await unseal(SECRET, "dataforseo_password", sealed.slice(0, -2) + (sealed.endsWith("A") ? "B" : "A") + "A"), null, "tampered");
+  assert.equal(await unseal(SECRET, "dataforseo_password", sealed.slice(0, -3) + (sealed.at(-3) === "A" ? "B" : "A") + sealed.slice(-2)), null, "tampered");
   assert.notEqual(await seal(SECRET, "dataforseo_password", "hunter2"), sealed, "a fresh IV every time");
 });
 

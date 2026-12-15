@@ -3,6 +3,7 @@
 import { createContext, useContext } from "react";
 import { MapPin } from "@phosphor-icons/react";
 import { focusRing } from "@/components/ui/controls";
+import { SOURCE_URL } from "@/lib/source";
 import { EMPTY_BRANDING, onColor, type Branding } from "@/lib/branding/types";
 
 const Ctx = createContext<Branding>(EMPTY_BRANDING);
@@ -106,7 +107,6 @@ export function BrandFooter({ branding, className = "" }: { branding?: Branding;
   const ctx = useBranding();
   const b = branding ?? ctx;
   const credit = !b.hideBranding && (b.name || b.logo);
-  if (!b.footerText && !b.footerUrl && !credit) return null;
   const line = b.footerText ?? (b.footerUrl ? hostOf(b.footerUrl) : null);
   return (
     <footer className={`flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-border pt-4 text-small font-medium ${className}`}>
@@ -121,11 +121,16 @@ export function BrandFooter({ branding, className = "" }: { branding?: Branding;
       ) : (
         <span />
       )}
-      {credit && (
-        <span className="inline-flex items-center gap-1.5">
-          <MapPin weight="fill" className="size-3.5" /> Made with HeatmapSEO
-        </span>
-      )}
+      <span className="inline-flex items-center gap-4">
+        {credit && (
+          <span className="inline-flex items-center gap-1.5">
+            <MapPin weight="fill" className="size-3.5" /> Made with HeatmapSEO
+          </span>
+        )}
+        <a href={SOURCE_URL} target="_blank" rel="noreferrer" className={`rounded text-caption text-fg-muted hover:underline ${focusRing}`}>
+          Source code
+        </a>
+      </span>
     </footer>
   );
 }

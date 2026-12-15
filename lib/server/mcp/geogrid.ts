@@ -14,8 +14,8 @@
  * heatmap itself as a PNG (lib/server/heatmap-png.ts) so the agent sees the map.
  */
 import { z } from "zod";
-import { activePoints, competitorStats, depthFor, describeGrid, estimateCost, estimateRun, fmtUsd, GRID_SIZES, gridLabel, latticePoints, ranksOf, scanMetrics, serpsPerPoint, USD_PER_SERP_QUEUED } from "@/tools/geogrid/grid";
-import { DEFAULT_ZOOM, DEPTHS } from "@/tools/geogrid/providers/provider";
+import { activePoints, competitorStats, depthFor, describeGrid, estimateCost, estimateRun, fmtUsd, GRID_SIZES, gridLabel, latticePoints, ranksOf, scanMetrics, serpsPerPoint, USD_PER_SERP_QUEUED, zoomFor } from "@/tools/geogrid/grid";
+import { DEPTHS } from "@/tools/geogrid/providers/provider";
 import { actionPlan, planText } from "@/tools/geogrid/priority";
 import { fromSummary, parseSources, sourceOf, SOURCE_LABEL, variantLabel, type ScanSummary } from "@/tools/geogrid/scan";
 import { isTimeZone, repeatLabel, runsPerMonth } from "@/tools/geogrid/schedule";
@@ -234,7 +234,7 @@ const paid = paidTools({
       if ("refusal" in claim) throw new ToolError(`Refused: ${claim.refusal} Nothing was run or billed.`);
     }
     const key = claim && "key" in claim ? claim : null;
-    const made = keywords.flatMap((keyword) => sources.map((source) => queuedScan(ctx.db, ctx.org, { id: shortId(), runId, business, keyword, grid, depth: depthFor(source, depth), zoom: DEFAULT_ZOOM, source, device, mock: ctx.demo, now, key: key?.key })));
+    const made = keywords.flatMap((keyword) => sources.map((source) => queuedScan(ctx.db, ctx.org, { id: shortId(), runId, business, keyword, grid, depth: depthFor(source, depth), zoom: zoomFor(grid, business), source, device, mock: ctx.demo, now, key: key?.key })));
     try {
       await ctx.db.batch(made.flatMap((s) => s.statements));
     } catch (e) {

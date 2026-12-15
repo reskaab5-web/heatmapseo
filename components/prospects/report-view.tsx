@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { ArrowSquareOut, Check, LinkSimple, Plus, Trash } from "@phosphor-icons/react";
+import { ArrowSquareOut, Check, LinkSimple, PaperPlaneTilt, Plus, Trash } from "@phosphor-icons/react";
 import { BrandFooter, BrandingProvider } from "@/components/branding/brand";
 import { useSavedBranding } from "@/lib/branding/client";
 import { btnGhost, btnIcon, btnPrimary, clientHref } from "@/components/clients/parts";
@@ -13,7 +13,7 @@ import { ReportSkeleton } from "@/components/ui/skeleton";
 import { clientStore, useClients } from "@/lib/clients/store";
 import { collectNow, loadBundle, removeProspect } from "@/lib/prospects/client";
 import type { ProspectBundle } from "@/tools/prospects/types";
-import { Crumb } from "./parts";
+import { Crumb, prospectHref } from "./parts";
 import { ProspectReport } from "./report";
 
 /** How often to look for queued results while a scan is still coming in. */
@@ -122,6 +122,11 @@ export function ProspectView({ id }: { id: string }) {
       <button type="button" onClick={() => setSharing(true)} className={btnGhost}>
         <LinkSimple weight="bold" className="size-4" /> Share
       </button>
+      {!waiting && (
+        <Link href={`${prospectHref(id)}/email`} className={btnGhost}>
+          <PaperPlaneTilt weight="bold" className="size-4" /> Email it
+        </Link>
+      )}
       <AddClientButton bundle={bundle} />
       <DeleteButton id={id} />
     </div>

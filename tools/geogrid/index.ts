@@ -1,8 +1,8 @@
 import type { Tool } from "@/core/tool";
-import { activePoints, estimateCost } from "./grid";
+import { activePoints, estimateCost, zoomFor } from "./grid";
 import { createDataForSeoProvider } from "./providers/dataforseo";
 import { mockProvider } from "./providers/mock-provider";
-import { DEFAULT_ZOOM, POINTS_PER_REQUEST } from "./providers/provider";
+import { POINTS_PER_REQUEST } from "./providers/provider";
 import { mergeResults, newScan } from "./scan";
 import type { Business, Device, GridSpec, Scan, ScanSource } from "./types";
 
@@ -38,10 +38,10 @@ export const geogridTool: Tool<GeogridInput, Scan> = {
     const provider = login && rest.length ? createDataForSeoProvider(login, rest.join(":")) : mockProvider;
     const depth = input.depth ?? 20;
     const id = crypto.randomUUID().replace(/-/g, "").slice(0, 10);
-    let scan = newScan({ id, runId: id, business: input.business, keyword: input.keyword, grid: input.grid, depth, zoom: DEFAULT_ZOOM, provider: provider.id, source: input.source, device: input.device });
+    let scan = newScan({ id, runId: id, business: input.business, keyword: input.keyword, grid: input.grid, depth, zoom: zoomFor(input.grid, input.business), provider: provider.id, source: input.source, device: input.device });
     const points = activePoints(input.grid);
     for (let i = 0; i < points.length; i += POINTS_PER_REQUEST) {
-      const results = await provider.rank({ business: input.business, keyword: input.keyword, points: points.slice(i, i + POINTS_PER_REQUEST), depth, zoom: DEFAULT_ZOOM, source: scan.source, device: scan.device, at: scan.createdAt });
+      const results = await provider.rank({ business: input.business, keyword: input.keyword, points: points.slice(i, i + POINTS_PER_REQUEST), depth, zoom: scan.zoom, source: scan.source, device: scan.device, at: scan.createdAt });
       scan = mergeResults(scan, results);
     }
     return { ...scan, status: scan.points.length < points.length ? "partial" : "complete" };

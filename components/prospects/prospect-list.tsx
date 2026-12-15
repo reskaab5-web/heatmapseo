@@ -4,8 +4,8 @@ import Link from "next/link";
 import { ProspectPreview, EmptyState } from "@/components/ui/empty-state";
 import { PageHead, pageCta } from "@/components/ui/page-head";
 import { useEffect, useState } from "react";
-import { Crosshair, LinkSimple, Plus } from "@phosphor-icons/react";
-import { card } from "@/components/clients/parts";
+import { Crosshair, LinkSimple, PaperPlaneTilt, Plus } from "@phosphor-icons/react";
+import { btnGhost, card } from "@/components/clients/parts";
 import { focusRing } from "@/components/ui/controls";
 import { ListSkeleton } from "@/components/ui/skeleton";
 import { InfoTip } from "@/components/ui/tooltip";
@@ -67,9 +67,14 @@ export function ProspectList() {
           One-off sales reports for businesses that aren&apos;t clients yet: a Local Visibility score, heatmaps for up to three keywords, the competitors beating them and the next moves. Share one as a link in your branding.
         </InfoTip>
         {!!list?.length && (
-          <Link href="/tools/prospects/new" className={pageCta}>
-            <Plus weight="bold" className="size-4" /> New report
-          </Link>
+          <>
+            <Link href="/tools/prospects/new" className={btnGhost}>
+              <Plus weight="bold" className="size-4" /> Full report
+            </Link>
+            <Link href="/tools/prospects/quick" className={pageCta}>
+              <PaperPlaneTilt weight="fill" className="size-4" /> Scan and send
+            </Link>
+          </>
         )}
       </PageHead>
 
@@ -83,7 +88,7 @@ export function ProspectList() {
         </div>
       )}
 
-      {list && !list.length && <EmptyState title="Make a report that wins the client" text="Scan a business you want to sign. Send them a link that shows where they rank." action={{ label: "New report", href: "/tools/prospects/new" }} preview={<ProspectPreview />} />}
+      {list && !list.length && <EmptyState title="Make a report that wins the client" text="Scan a business you want to sign. Send them a link that shows where they rank." action={{ label: "Scan and send", href: "/tools/prospects/quick" }} preview={<ProspectPreview />} />}
     </>
   );
 }

@@ -2,9 +2,9 @@ import { getDb, noStore } from "@/lib/server/db";
 import { queuedScan } from "@/lib/server/scheduler";
 import { nudgeScheduler } from "@/lib/server/scheduler-nudge";
 import { scanBudgetRefusal } from "@/lib/server/spend";
-import { activePoints, depthFor, estimateRun, GRID_SIZES } from "@/tools/geogrid/grid";
+import { activePoints, depthFor, estimateRun, GRID_SIZES, zoomFor } from "@/tools/geogrid/grid";
 import { getProvider } from "@/tools/geogrid/providers";
-import { DEFAULT_ZOOM, DEPTHS } from "@/tools/geogrid/providers/provider";
+import { DEPTHS } from "@/tools/geogrid/providers/provider";
 import { parseSources } from "@/tools/geogrid/scan";
 import { isRepeatRule } from "@/tools/geogrid/schedule";
 import type { Business, GridSpec, Schedule } from "@/tools/geogrid/types";
@@ -90,7 +90,7 @@ export async function POST(request: Request) {
   const business: Business = { id: b.id, name: b.name, address: b.address ?? "", lat: b.lat, lng: b.lng, placeId: b.placeId, cid: b.cid, rating: b.rating, reviews: b.reviews, category: b.category, openNow: b.openNow };
   const now = Date.now();
   const runId = shortId();
-  const made = keywords.flatMap((keyword) => sources.map((source) => queuedScan(db, ws.id, { id: shortId(), runId, business, keyword, grid, depth: depthFor(source, depth), zoom: DEFAULT_ZOOM, source, device, schedule, mock, now, key: claimed?.key })));
+  const made = keywords.flatMap((keyword) => sources.map((source) => queuedScan(db, ws.id, { id: shortId(), runId, business, keyword, grid, depth: depthFor(source, depth), zoom: zoomFor(grid, business), source, device, schedule, mock, now, key: claimed?.key })));
   try {
     await db.batch(made.flatMap((m) => m.statements));
   } catch (e) {

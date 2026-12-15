@@ -56,6 +56,30 @@ export function gridArea(spec: GridSpec) {
   return spec.shape === "circle" ? Math.PI * r * r : (2 * r) ** 2;
 }
 
+/** A small phone's map, in CSS pixels. On the small side on purpose: a bigger screen only shows more. */
+const PHONE = { w: 360, h: 640 };
+export const MIN_SCAN_ZOOM = 9;
+export const MAX_SCAN_ZOOM = 14;
+
+/**
+ * The Maps zoom a grid has to be searched at. Google answers "search this area" with what is inside
+ * the visible map, so from a point whose map doesn't reach the business it is reported "not found"
+ * however well it ranks. This is the closest zoom at which the business is on screen from every point.
+ */
+export function zoomFor(spec: GridSpec, business: LatLng = spec.center): number {
+  let east = 0;
+  let north = 0;
+  for (const p of activePoints(spec)) {
+    east = Math.max(east, distanceKm(p, { lat: p.lat, lng: business.lng }));
+    north = Math.max(north, distanceKm(p, { lat: business.lat, lng: p.lng }));
+  }
+  const kmPerPx = (z: number) => (156.54303392 * Math.cos((business.lat * Math.PI) / 180)) / 2 ** z;
+  for (let z = MAX_SCAN_ZOOM; z > MIN_SCAN_ZOOM; z--) {
+    if ((PHONE.w / 2) * kmPerPx(z) >= east * 1.05 && (PHONE.h / 2) * kmPerPx(z) >= north * 1.05) return z;
+  }
+  return MIN_SCAN_ZOOM;
+}
+
 /** [[west, south], [east, north]] around the whole lattice. */
 export function gridBounds(spec: GridSpec): [[number, number], [number, number]] {
   const r = toKm(gridRadius(spec), spec.unit);
