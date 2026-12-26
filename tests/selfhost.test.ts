@@ -52,6 +52,13 @@ test("a self-host's own domain, sender and earlier settings are kept", () => {
   assert.deepEqual(again.vars, { BETTER_AUTH_URL: "https://seo.agency.com", EMAIL_FROM: "SEO <seo@agency.com>", EMAIL_BRAND: "Agency" });
 });
 
+test("an install's extra addresses are deployed with its main one and can sign in", () => {
+  const c = selfhostConfig(hosted, { name: "llm-maps", database, domain: "maps.locallaunchmedia.com", url: "https://maps.locallaunchmedia.com" });
+  assert.deepEqual(c.routes, ["maps.locallaunchmedia.com", "maps.locallaunchreviews.com"].map((pattern) => ({ pattern, custom_domain: true })));
+  assert.equal(c.vars.EXTRA_HOSTS, "maps.locallaunchreviews.com");
+  assert.equal(c.vars.BETTER_AUTH_URL, "https://maps.locallaunchmedia.com");
+});
+
 test("a self-host config never says it is the hosted app, even when the marker was added by hand", () => {
   const first = selfhostConfig(hosted, { name: "my-seo", database, url: "https://my-seo.acme.workers.dev" });
   assert.ok(!("HEATMAPSEO_HOSTED" in first.vars));

@@ -20,6 +20,13 @@ const COPY = new Set(["$schema", "main", "compatibility_date", "compatibility_fl
 /** Replaced with the self-host's own values. */
 const OWN = new Set(["name", "account_id", "d1_databases", "services", "routes", "route", "workers_dev", "preview_urls", "vars", "send_email"]);
 
+/**
+ * Further addresses for an install, by its main domain. A deploy replaces the Worker's whole list of
+ * custom domains, so one added only in the dashboard would be dropped by the next deploy.
+ * @type {Record<string, string[]>}
+ */
+export const EXTRA_DOMAINS = { "maps.locallaunchmedia.com": ["maps.locallaunchreviews.com"] };
+
 /** Worker names: lowercase letters, digits and dashes, as in <name>.<subdomain>.workers.dev. */
 export const WORKER_NAME = /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/;
 
@@ -81,12 +88,14 @@ export function selfhostConfig(hosted, { name, accountId, database, url, domain,
   });
 
   const prev = previous ?? {};
-  const routes = domain ? [{ pattern: domain, custom_domain: true }] : prev.routes?.length ? prev.routes : null;
+  const also = (domain && EXTRA_DOMAINS[domain]) || [];
+  const routes = domain ? [domain, ...also].map((pattern) => ({ pattern, custom_domain: true })) : prev.routes?.length ? prev.routes : null;
   const email = emailFrom || prev.send_email?.length ? (hosted.send_email?.length ? hosted.send_email : [{ name: "EMAIL" }]) : null;
   const vars = { ...prev.vars };
   // Marks the hosted app, where plans always apply. A self-host must never have it, even if it was added by hand.
   delete vars.HEATMAPSEO_HOSTED;
   if (url) vars.BETTER_AUTH_URL = url.replace(/\/+$/, "");
+  if (also.length) vars.EXTRA_HOSTS = also.join(",");
   if (emailFrom) vars.EMAIL_FROM = emailFrom;
 
   const out = { $schema: hosted.$schema, name, ...(accountId ? { account_id: accountId } : {}) };

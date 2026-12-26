@@ -30,6 +30,8 @@ export interface AuthEnv extends EmailEnv {
   BETTER_AUTH_URL?: string;
   /** The marketing site, allowed to sign out (and check the session) from its pages. */
   SITE_ORIGINS?: string;
+  /** Comma-separated further hosts this install answers on (scripts/selfhost-config.mjs). */
+  EXTRA_HOSTS?: string;
   GOOGLE_CLIENT_ID?: string;
   GOOGLE_CLIENT_SECRET?: string;
 }
@@ -51,7 +53,8 @@ export function authOptions(db: D1, env: AuthEnv) {
   const mail = emailSender(env);
   const brand = brandOf(env);
   const base = env.BETTER_AUTH_URL?.trim() || undefined;
-  const allowedHosts = [...new Set([hostOf(base), ...DEV_HOSTS].filter((h): h is string => !!h))];
+  const extra = (env.EXTRA_HOSTS ?? "").split(",").map((h) => h.trim()).filter(Boolean);
+  const allowedHosts = [...new Set([hostOf(base), ...extra, ...DEV_HOSTS].filter((h): h is string => !!h))];
   const secret = env.BETTER_AUTH_SECRET?.trim();
   if (!secret) console.warn("[auth] BETTER_AUTH_SECRET is not set: sessions use an insecure development secret");
 
@@ -62,7 +65,7 @@ export function authOptions(db: D1, env: AuthEnv) {
     secret: secret || "heatmapseo-dev-secret-change-me-0123456789abcdef",
     baseURL: { allowedHosts, fallback: base, protocol: "auto" as const },
     // The marketing site signs out from its header (lib/server/site-cors.ts).
-    trustedOrigins: [...(base ? [base] : []), ...siteOrigins(env.SITE_ORIGINS)],
+    trustedOrigins: [...(base ? [base] : []), ...extra.map((h) => `https://${h}`), ...siteOrigins(env.SITE_ORIGINS)],
     emailAndPassword: {
       enabled: true,
       requireEmailVerification: true,
