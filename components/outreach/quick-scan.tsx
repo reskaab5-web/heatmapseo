@@ -102,7 +102,7 @@ export function QuickScan() {
               <SegmentedControl label="How far out, each way" className="w-full" value={area} onChange={setArea} options={[...AREAS]} />
             </div>
             <div className="flex items-center justify-between gap-4">
-              <span className="text-small font-medium">{demo ? "Demo data is free" : `A scan is about ${fmtUsd(estimateCost(49, 1, 20, "queued").usd)}`}</span>
+              <span className="text-small font-medium">{demo ? "Demo data is free" : `A scan is about ${fmtUsd(estimateCost(49, 1, 10, "queued", "pack").usd)}`}</span>
               <button type="submit" disabled={!!busy || !text.trim()} className={`${btnPrimary} h-11 px-5 text-nav disabled:cursor-not-allowed disabled:opacity-40`}>
                 <MagnifyingGlass weight="bold" className="size-4" /> {busy === "find" ? "Looking…" : "Find it"}
               </button>

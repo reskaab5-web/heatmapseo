@@ -128,7 +128,7 @@ function weakSide(scans: Scan[]): { dir: string; there: number; rest: number; no
   const sums = DIRS.map(() => ({ sum: 0, n: 0 }));
   let all = 0;
   let allN = 0;
-  let notFoundAs = 21;
+  let notFoundAs = 0;
   for (const s of scans) {
     notFoundAs = Math.max(notFoundAs, s.depth + 1);
     const half = (s.grid.size - 1) / 2;

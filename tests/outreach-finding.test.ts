@@ -40,19 +40,23 @@ test("the finding names a real, checkable drop-off", () => {
   const f = findGap([scan((_r, c) => (c >= 3 ? 1 : c === 2 ? 6 : 8))])!;
   assert.equal(f.shop.rank, 1);
   assert.equal(f.weak.direction, "west");
-  assert.match(f.sentence, /^At your shop, you're #1 for "ac repair"\. (One mile|Two miles) west, you're #[68]\.$/);
-  assert.match(f.checkUrl, /maps\/search\/ac%20repair\/@34\.\d+,-117\.\d+,12z$/);
+  assert.match(f.sentence, /^At your shop, you're #1 for "ac repair"\. (One mile|Two miles) west, you drop out of the top three\.$/);
+  const u = new URL(f.checkUrl);
+  assert.deepEqual([u.pathname, u.searchParams.get("q"), u.searchParams.get("udm")], ["/search", "ac repair", "1"]);
+  assert.ok(f.checkUrl.includes("uule=a+"));
+  assert.ok(atob(u.searchParams.get("uule")!.slice(2)).includes(`latitude_e7:${Math.round(f.weak.lat * 1e7)}`));
 });
 
 test("nothing to sell, or nothing provable, gives no finding", () => {
   assert.equal(findGap([scan(() => 2)]), null, "green everywhere");
   assert.equal(findGap([scan((r, c) => (r === 0 && c === 0 ? 15 : 1))]), null, "one odd pin");
   assert.equal(findGap([scan((_r, c) => (c === 3 ? 1 : null), 7)]), null, "missing from a short list proves nothing");
+  assert.equal(findGap([scan((_r, c) => (c >= 3 ? 5 : 9))]), null, "never in the top three, so never dropped out");
 });
 
-test("missing from a long list is worded as what Google showed, never 'top 20'", () => {
+test("missing from a long list claims only the top three", () => {
   const f = findGap([scan((_r, c) => (c >= 3 ? 1 : null), 14)])!;
-  assert.match(f.sentence, /you're not in the first 14 businesses Google shows/);
+  assert.match(f.sentence, /you drop out of the top three\.$/);
 });
 
 test("plain requests are read", () => {

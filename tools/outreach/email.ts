@@ -15,7 +15,7 @@ export interface EmailParts {
 
 export const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 
-export const subjectFor = (business: string) => `${business} on Google Maps`;
+export const subjectFor = (business: string) => `${business} on Google`;
 
 export function emailHtml(e: EmailParts): string {
   const color = e.color && /^#[0-9a-f]{6}$/i.test(e.color) ? e.color : "#1f3a5f";
@@ -23,7 +23,7 @@ export function emailHtml(e: EmailParts): string {
   return [
     `<div style="font-family:Arial,Helvetica,sans-serif;font-size:16px;line-height:1.55;color:#222;max-width:560px">`,
     p(`Hi ${esc(e.firstName.trim() || "there")},`),
-    p(`I searched "${esc(e.keyword)}" on Google Maps from spots all around your area to see where you come up.`),
+    p(`I searched "${esc(e.keyword)}" on Google from spots all around your area to see where you come up.`),
     p(esc(e.sentence), "font-weight:bold"),
     `<a href="${esc(e.reportUrl)}"><img src="${esc(e.imageUrl)}" alt="Map of where you rank for ${esc(e.keyword)}" width="560" style="display:block;width:100%;max-width:560px;height:auto;border:1px solid #ddd;border-radius:8px;margin:0 0 8px"></a>`,
     p(`The number on each dot is your rank when someone searches from there. The lower the number, the closer you are to the top. <a href="${esc(e.reportUrl)}" style="color:${color}">See the full map</a>`, "font-size:14px;color:#555"),

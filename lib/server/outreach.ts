@@ -4,6 +4,7 @@
  * No Next.js imports, so the route and the tests share it.
  */
 import { zoomFor } from "../../tools/geogrid/grid";
+import { sourceOf } from "../../tools/geogrid/scan";
 import type { Scan } from "../../tools/geogrid/types";
 import { emailHtml } from "../../tools/outreach/email";
 import { findGap, type Finding } from "../../tools/outreach/finding";
@@ -29,6 +30,7 @@ export function sendBlock(scans: Scan[]): string | null {
   if (!scans.length) return "This report has no map.";
   if (scans.some((s) => s.status === "running")) return "The map is still coming in.";
   if (scans.some((s) => s.provider === "mock")) return "This is demo data. Scan the real business before you send anything.";
+  if (scans.some((s) => sourceOf(s) !== "pack")) return "This map was read from the Google Maps list, which doesn't match what people see in Google Search. Scan it again.";
   if (scans.some((s) => s.zoom > zoomFor(s.grid, s.business))) return "This map was made before the accuracy fix and shows “not found” where the business may well rank. Scan it again.";
   if (scans.some((s) => s.points.filter((p) => !p.error).length < s.total * 0.9)) return "Too many points on this map failed. Scan it again.";
   return null;
@@ -66,7 +68,8 @@ export interface Job {
 }
 
 const spotText = (s: Finding["weak"]) => `${s.miles.toFixed(1)} mi ${s.direction}`.trim();
-const rankText = (s: Finding["weak"]) => (s.rank === null ? `Not in first ${s.listed}` : `#${s.rank}`);
+/** Far-out ranks move by a place or two between checks, so only the top three is claimed. */
+const rankText = (s: Finding["weak"]) => (s.rank !== null && s.rank <= 3 ? `#${s.rank}` : "outside the top three");
 
 /** Contact and opportunity in GoHighLevel. Safe to repeat: the contact is matched, the opportunity is made once. */
 export async function saveToGhl(job: Job, draft: Draft, now = new Date().toISOString()): Promise<{ state: OutreachState; note: string | null }> {
@@ -99,7 +102,7 @@ export async function saveToGhl(job: Job, draft: Draft, now = new Date().toISOSt
   let note: string | null = null;
   if (!state.opportunityId && config.pipelineId && config.stageNew) {
     try {
-      const { opportunity } = await api.call<{ opportunity?: { id?: string } }>("POST", "/opportunities/", { pipelineId: config.pipelineId, pipelineStageId: config.stageNew, locationId: config.locationId, contactId: contact.id, name: `${job.business.name} · Google Maps`, status: "open" });
+      const { opportunity } = await api.call<{ opportunity?: { id?: string } }>("POST", "/opportunities/", { pipelineId: config.pipelineId, pipelineStageId: config.stageNew, locationId: config.locationId, contactId: contact.id, name: `${job.business.name} · Google rankings`, status: "open" });
       state.opportunityId = opportunity?.id ?? null;
       await write(db, orgId, prospectId, state, now);
     } catch (e) {

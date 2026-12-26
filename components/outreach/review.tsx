@@ -102,7 +102,7 @@ export function OutreachReview({ id }: { id: string }) {
       <>
         {head}
         <div role="status" className={`${card} p-5 text-small font-medium`}>
-          Scanning Google Maps: {s?.points.length ?? 0} of {s?.total ?? 0} spots in. This usually takes about five minutes, and you can leave and come back.
+          Scanning Google: {s?.points.length ?? 0} of {s?.total ?? 0} spots in. This usually takes about five minutes, and you can leave and come back.
         </div>
       </>
     );
@@ -171,7 +171,7 @@ export function OutreachReview({ id }: { id: string }) {
           </Field>
           {finding ? (
             <a href={finding.checkUrl} target="_blank" rel="noreferrer" className={`inline-flex items-center gap-1 rounded text-small font-medium underline underline-offset-2 ${focusRing}`}>
-              Check that spot on Google Maps <ArrowSquareOut weight="bold" className="size-3.5" />
+              Check that spot on Google <ArrowSquareOut weight="bold" className="size-3.5" />
             </a>
           ) : (
             <p className="text-small font-medium">This map has no clear weak spot. They may already rank well here, so this one may not be worth sending.</p>

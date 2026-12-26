@@ -58,7 +58,7 @@ function ScoreCard({ r, reviews }: { r: Report; reviews: { you: number | null; t
           </div>
         </div>
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-          <Figure name="Avg map rank" tip="The business's average position in the Google Maps results across every grid point and keyword. Not found counts as 21." value={rank1(r.overall.avgRank)} />
+          <Figure name="Avg map rank" tip="The business's average position in the Google results across every grid point and keyword. Not found counts as 21." value={rank1(r.overall.avgRank)} />
           <Figure name="Top 3" tip="Share of grid points where the business shows in the map pack's top 3: the three listings most searchers see." value={r.overall.n ? pct(r.overall.solv) : "–"} />
           <Figure name="Reviews" tip="The business's Google reviews, and the average of the three best-ranking competitors." value={reviews.you == null ? "–" : reviews.you.toLocaleString("en-US")} sub={reviews.them != null && `Top 3: ${Math.round(reviews.them).toLocaleString("en-US")}`} />
           <Figure name="GBP score" tip="The Business Profile audit score out of 100, measured against nearby competitors in the same category." value={r.auditScore == null ? "–" : String(r.auditScore)} sub={r.rivalAuditScore != null && `Competitors: ${r.rivalAuditScore}`} />
@@ -261,7 +261,7 @@ export function ProspectReport({ bundle, header, footer }: { bundle: ProspectBun
         <h2 className="mb-3.5 flex items-center gap-0.5 text-h2 font-semibold">
           Heatmaps
           <InfoTip label="heatmaps" width={272}>
-            Where the business ranks in Google Maps when someone searches from each point of the grid. Green is the top 3; red is far down or not found.
+            Where the business ranks on Google when someone searches from each point of the grid. Green is the top 3; red is far down or not found.
           </InfoTip>
         </h2>
         <div className={`grid gap-[18px] ${r.keywords.length > 1 ? "md:grid-cols-2" : "max-w-[640px]"} ${r.keywords.length > 2 ? "xl:grid-cols-3" : ""}`}>

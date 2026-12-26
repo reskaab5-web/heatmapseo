@@ -1,6 +1,6 @@
 /**
  * The one thing worth telling an owner about their map: where they're strong, and the clearest
- * place they drop off. Every number comes from a single real pin, so the owner can check it.
+ * place they drop out of the top three. It never quotes an exact rank far out: those move between checks.
  */
 import { distanceKm, KM_PER_MI } from "../geogrid/grid";
 import type { LatLng, PointResult, Scan } from "../geogrid/types";
@@ -26,7 +26,7 @@ export interface Finding {
   shop: Spot;
   weak: Spot;
   sentence: string;
-  /** Opens the same search on the same map, to check the weak spot by hand. */
+  /** Opens the same Google search as if from the weak spot, to check it by hand. */
   checkUrl: string;
 }
 
@@ -58,7 +58,12 @@ export function milesText(miles: number) {
   return text[0].toUpperCase() + text.slice(1);
 }
 
-const place = (s: Spot) => (s.rank === null ? `you're not in the first ${s.listed} businesses Google shows` : `you're #${s.rank}`);
+/** Google Search's places list for a keyword, with the searcher's location set to a point (the `uule` parameter). */
+export function checkUrlAt(keyword: string, p: LatLng, at: string) {
+  const e7 = (n: number) => Math.round(n * 1e7);
+  const where = `role:1\nproducer:12\nprovenance:6\ntimestamp:${(Date.parse(at) || 0) * 1000}\nlatlng{\nlatitude_e7:${e7(p.lat)}\nlongitude_e7:${e7(p.lng)}\n}\nradius:-1`;
+  return `https://www.google.com/search?${new URLSearchParams({ q: keyword, udm: "1", hl: "en", gl: "us", uule: `a ${btoa(where)}` })}`;
+}
 
 /** The clearest drop-off across these scans, or null when there isn't an honest one to point at. */
 export function findGap(scans: Scan[]): Finding | null {
@@ -71,10 +76,11 @@ export function findGap(scans: Scan[]): Finding | null {
     const shop = spots.reduce((a, b) => (b.miles < a.miles ? b : a));
     const eff = (s: Spot) => s.rank ?? s.listed + 1;
     const usable = (s: Spot) => s.rank !== null || s.listed >= MIN_LISTED;
-    if (!usable(shop)) continue;
+    // "Drop out" is only true of someone who was in.
+    if (!usable(shop) || eff(shop) > GOOD) continue;
     const step = scan.grid.spacing * (scan.grid.unit === "mi" ? 1 : 1 / KM_PER_MI);
     for (const s of spots) {
-      if (s === shop || !usable(s) || eff(s) <= GOOD || eff(s) <= eff(shop)) continue;
+      if (s === shop || !usable(s) || eff(s) <= GOOD) continue;
       // One odd pin isn't a pattern: its neighbours have to be weak too.
       const near = spots.filter((o) => o !== s && o !== shop && usable(o) && distanceKm(o, s) / KM_PER_MI <= step * 1.5);
       if (!near.length || near.filter((o) => eff(o) > GOOD).length * 2 < near.length) continue;
@@ -82,8 +88,8 @@ export function findGap(scans: Scan[]): Finding | null {
       // Closer drop-offs are the stronger story: those are customers they should already have.
       const score = eff(s) + around - eff(shop) - s.miles * 1.5;
       if (best && best.score >= score) continue;
-      const sentence = `At your shop, ${place(shop)} for "${scan.keyword}". ${milesText(s.miles)} ${s.direction}, ${place(s)}.`;
-      best = { score, f: { keyword: scan.keyword, scanId: scan.id, shop, weak: s, sentence, checkUrl: `https://www.google.com/maps/search/${encodeURIComponent(scan.keyword)}/@${s.lat},${s.lng},${scan.zoom}z` } };
+      const sentence = `At your shop, you're #${shop.rank} for "${scan.keyword}". ${milesText(s.miles)} ${s.direction}, you drop out of the top three.`;
+      best = { score, f: { keyword: scan.keyword, scanId: scan.id, shop, weak: s, sentence, checkUrl: checkUrlAt(scan.keyword, s, scan.createdAt) } };
     }
   }
   return best?.f ?? null;

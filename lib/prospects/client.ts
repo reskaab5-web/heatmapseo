@@ -3,7 +3,8 @@
 /**
  * The browser side of prospect reports. Running one reuses the ordinary routes,
  * so the spend cap and the ledger apply exactly as they do for any scan or audit:
- *   1. POST /api/geogrid/scans   one queued scan per keyword (the cheap mode)
+ *   1. POST /api/geogrid/scans   one queued scan per keyword (the cheap mode), read from Google Search:
+ *                                the Maps list disagrees with what an owner sees when they check
  *   2. POST /api/gbp-audit/run   optional; never retried, a retry would be billed again
  *   3. POST /api/prospects       records the report (free)
  */
@@ -39,7 +40,7 @@ export interface RunInput {
 export async function runProspect(input: RunInput, onStep: (s: RunStep) => void): Promise<{ prospect: Prospect; auditError: string | null }> {
   onStep("scans");
   const grid: GridSpec = { ...input.grid, center: { lat: input.business.lat, lng: input.business.lng }, disabled: [] };
-  const { scans } = await call<{ scans: Scan[] }>("/api/geogrid/scans", post({ business: input.business, keywords: input.keywords, grid, depth: 20 }));
+  const { scans } = await call<{ scans: Scan[] }>("/api/geogrid/scans", post({ business: input.business, keywords: input.keywords, grid, depth: 20, sources: ["pack"] }));
 
   let auditId: string | null = null;
   let auditError: string | null = null;

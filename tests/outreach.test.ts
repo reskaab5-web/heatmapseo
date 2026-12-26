@@ -10,7 +10,7 @@ const SECRET = "k3yk3yk3yk3yk3yk3yk3yk3yk3yk3yk3yk3yk3yk3y=";
 const C = { lat: 34.05, lng: -117.17 };
 const grid: GridSpec = { shape: "square", size: 7, spacing: 1, unit: "mi", center: C, disabled: [] };
 const scan: Scan = {
-  id: "s1", runId: "r", createdAt: "2026-12-15T00:00:00Z", keyword: "ac repair", grid, depth: 20, zoom: 12, provider: "dataforseo", targetIdx: 0, openAtScan: null, status: "complete", total: 49, cost: 0, schedule: "once",
+  id: "s1", runId: "r", createdAt: "2026-12-15T00:00:00Z", keyword: "ac repair", grid, depth: 10, zoom: 12, source: "pack", provider: "dataforseo", targetIdx: 0, openAtScan: null, status: "complete", total: 49, cost: 0, schedule: "once",
   business: { id: "b", name: "Cal-Air", address: "", ...C }, places: Array.from({ length: 12 }, (_, i) => ({ key: `k${i}`, name: `P${i}` })),
   points: activePoints(grid).map((p) => ({ i: p.i, lat: p.lat, lng: p.lng, ranked: p.col >= 3 ? [0, 1, 2, 3, 4, 5, 6, 7, 8, 9] : [1, 2, 3, 4, 5, 6, 0, 7, 8, 9] })),
 };
@@ -78,6 +78,8 @@ test("do-not-disturb, demo data, old maps and a missing address all stop a send"
   }
   const { job, mails } = setup();
   await assert.rejects(sendEmail({ ...job, scans: [{ ...scan, provider: "mock" }] }, draft), /demo data/);
+  await assert.rejects(sendEmail({ ...job, scans: [{ ...scan, source: "maps" }] }, draft), /Google Maps list/);
+  await assert.rejects(sendEmail({ ...job, scans: [{ ...scan, source: undefined }] }, draft), /Google Maps list/);
   await assert.rejects(sendEmail({ ...job, scans: [{ ...scan, zoom: 14 }] }, draft), /accuracy fix/);
   await assert.rejects(sendEmail({ ...job, config: { ...config, address: "" } }, draft), /no address/);
   assert.equal(mails().length, 0);
